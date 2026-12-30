@@ -7,19 +7,8 @@ A personal planner for tracking daily habits and goals from 2027 to 2030, with d
 Double-click `index.html`, or open it from any modern browser (Chrome, Edge, Firefox or Safari).
 
 ## Deploy to GitHub Pages
-
-1. **Create a repository.** On GitHub, choose **New repository**, name it (for example `planner`), set it to **Public**, and create it. Private repositories need a paid GitHub plan to use Pages.
-2. **Upload the files.** On the repository page, choose **Add file > Upload files**, drop in `index.html` and `README.md`, and commit to the `main` branch.
-   Or from a terminal, in the folder that holds both files:
-   ```bash
-   git init -b main
-   git add index.html README.md
-   git commit -m "Add planner"
-   git remote add origin https://github.com/<username>/planner.git
-   git push -u origin main
-   ```
-3. **Enable Pages.** Go to **Settings > Pages**. Under **Build and deployment**, set **Source** to **Deploy from a branch**, choose `main` and `/ (root)`, and save.
-4. **Open the planner.** After a minute or two it is live at `https://<username>.github.io/planner/`. The Pages settings screen shows the exact address.
+1. **Enable Pages.** Go to **Settings > Pages**. Under **Build and deployment**, set **Source** to **Deploy from a branch**, choose `main` and `/ (root)`, and save.
+2. **Open the planner.** After a minute or two it is live at `https://piyushgith.github.io/planner-app/`. The Pages settings screen shows the exact address.
 
 ## Your data
 
