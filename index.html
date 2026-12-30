@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A personal planner for 2027 to 2030: daily habits and goals with weekly and monthly progress.">
+<title>Planner 2027–2030</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317356b'/%3E%3Cpath d='M9 16.5l5 5 9-10' fill='none' stroke='%23e8bd6f' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+/* ---------- Design tokens ---------- */
+:root {
+  --navy: #17356b;
+  --navy-soft: #274b8c;
+  --primary: #1d4180;
+  --on-primary: #ffffff;
+  --accent: #966414;
+  --gold: #b47a1b;
+  --accent-soft: #f6edda;
+  --done: #15803d;
+  --done-soft: #e8f5ec;
+  --danger: #b42318;
+  --danger-soft: #fdeceb;
+  --warn-soft: #fdf5e3;
+  --bg: #eff1f4;
+  --card: #ffffff;
+  --text: #1c2433;
+  --muted: #59616f;
+  --border: #dcdfe5;
+  --control: #8b919c;
+  --track: #e3e6eb;
+  --shadow: 0 1px 2px rgba(20, 39, 78, .05), 0 4px 14px rgba(20, 39, 78, .04);
+  --radius: 14px;
+  --font: "Segoe UI Variable Text", "Avenir Next", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --navy: #10203f;
+  --navy-soft: #223b6d;
+  --primary: #a9c1f5;
+  --on-primary: #0f1830;
+  --accent: #deb064;
+  --gold: #deb064;
+  --accent-soft: #3a3120;
+  --done: #5fd38a;
+  --done-soft: #16352a;
+  --danger: #ff9a90;
+  --danger-soft: #3d2127;
+  --warn-soft: #36301f;
+  --bg: #14171c;
+  --card: #1d2128;
+  --text: #eaecf0;
+  --muted: #a9afba;
+  --border: #323842;
+  --control: #828a97;
+  --track: #353b46;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+h1 { font-size: 1.75rem; line-height: 1.2; font-weight: 650; letter-spacing: -.015em; text-wrap: balance; }
+h1:focus { outline: none; }
+h2 { font-size: 1.0625rem; font-weight: 650; }
+ul { padding: 0; list-style: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .45; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.muted { color: var(--muted); }
+.small { font-size: .8125rem; }
+.num { font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; left: 12px; top: -60px; z-index: 50; padding: 10px 16px; border-radius: 8px; background: var(--card); color: var(--text); }
+.skip:focus { top: 12px; }
+
+/* ---------- Shell ---------- */
+.app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+.nav .short { display: none; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 28px;
+  padding: 24px 14px; background: var(--navy); color: #d5def2;
+}
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: 1rem; font-weight: 650; color: #fff; white-space: nowrap; }
+.brand svg { width: 28px; height: 28px; }
+.nav { display: flex; flex-direction: column; gap: 4px; }
+.nav button {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px;
+  border: 0; border-radius: 10px; background: none; color: inherit; text-align: left;
+  transition: background-color .15s;
+}
+.nav button:hover { background: rgba(255, 255, 255, .07); }
+.nav button[aria-current="page"] { background: var(--navy-soft); color: #fff; font-weight: 600; }
+.nav button[aria-current="page"] .icon { color: #e8bd6f; }
+.nav button:focus-visible { outline-color: #e8bd6f; outline-offset: -3px; }
+.nav hr { width: calc(100% - 24px); margin: 12px; border: 0; border-top: 1px solid rgba(255, 255, 255, .14); }
+.backup-note { margin-top: auto; padding: 0 12px; font-size: .8125rem; color: #aebbd8; }
+.backup-note strong { display: block; color: #fff; font-weight: 600; }
+
+.page { display: flex; flex-direction: column; min-width: 0; }
+.topbar { display: flex; align-items: center; gap: 12px; padding: 14px 32px; border-bottom: 1px solid var(--border); background: var(--card); }
+.topbar .today { margin-right: auto; font-size: .875rem; color: var(--muted); }
+.topbar .today strong { color: var(--text); font-weight: 600; }
+.year-select { display: flex; align-items: center; gap: 8px; font-size: .875rem; color: var(--muted); }
+main { width: 100%; max-width: 1180px; margin: 0 auto; padding: 28px 32px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: start; }
+
+/* ---------- Controls ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--card); font-weight: 600; white-space: nowrap;
+  transition: background-color .15s, border-color .15s;
+}
+.btn:hover:not(:disabled) { border-color: var(--control); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.btn.danger { color: var(--danger); }
+.btn.danger-solid { background: #b42318; border-color: #b42318; color: #fff; }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; padding: 0;
+  border: 0; border-radius: 9px; background: none; color: var(--muted); transition: background-color .15s, color .15s;
+}
+.icon-btn:hover:not(:disabled) { background: var(--bg); color: var(--text); }
+.icon-btn.boxed { width: 40px; height: 40px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+.field {
+  min-height: 40px; width: 100%; min-width: 0; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--card);
+}
+.field::placeholder { color: var(--muted); opacity: 1; }
+select.field, input[type="date"].field { width: auto; }
+
+.check {
+  appearance: none; display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; margin: 0;
+  border: 1.5px solid var(--control); border-radius: 6px; background: var(--card); cursor: pointer;
+  transition: background-color .15s, border-color .15s;
+}
+.check::after {
+  content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid var(--card); border-width: 0 2.4px 2.4px 0;
+  transform: rotate(45deg) scale(0); transition: transform .12s;
+}
+.check:checked { background: var(--done); border-color: var(--done); }
+.check:checked::after { transform: rotate(45deg) scale(1); }
+
+.switch {
+  appearance: none; position: relative; width: 40px; height: 24px; flex: none; margin: 0;
+  border-radius: 12px; background: var(--control); cursor: pointer; transition: background-color .15s;
+}
+.switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch:checked { background: var(--accent); }
+.switch:checked::after { transform: translateX(16px); }
+
+.bar { height: 8px; overflow: hidden; border-radius: 4px; background: var(--track); }
+.bar span { display: block; height: 100%; border-radius: 4px; background: var(--gold); transition: width .3s ease; }
+.bar.complete span { background: var(--done); }
+.bar.thin { height: 5px; }
+
+/* ---------- Cards and shared layout ---------- */
+.card { padding: 22px 24px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.view-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+.view-head p { margin-top: 4px; color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 6px; background: var(--bg); color: var(--muted); font-size: .75rem; font-weight: 600; }
+.empty { padding: 26px 12px; text-align: center; color: var(--muted); }
+.empty strong { display: block; color: var(--text); }
+.notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--warn-soft); }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px 28px; }
+.stats dt { font-size: .8125rem; color: var(--muted); }
+.stats dd { font-size: 1.375rem; font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.stats dd.sub { font-size: .8125rem; font-weight: 400; color: var(--muted); }
+.stats .bar { margin: 6px 0 2px; }
+
+/* ---------- Day view ---------- */
+.progress { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 28px; align-items: center; }
+.progress .big { font-size: 3rem; line-height: 1; font-weight: 650; letter-spacing: -.03em; color: var(--primary); font-variant-numeric: tabular-nums; min-width: 2.35em; }
+.progress .big.complete { color: var(--done); }
+.progress .bar { height: 12px; border-radius: 6px; }
+.progress .bar span { border-radius: 6px; }
+.counts { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-bottom: 10px; color: var(--muted); }
+.counts strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.counts .c-done strong { color: var(--done); }
+.quote { padding-left: 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+
+.items li { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--border); }
+.items label { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; padding: 11px 0; cursor: pointer; }
+.items .name { overflow-wrap: anywhere; }
+.items .meta { display: block; font-size: .8125rem; color: var(--muted); }
+.items li.done .name > span:first-child { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--done); }
+.quick-add { display: flex; gap: 8px; margin-top: 16px; }
+
+/* ---------- Week view ---------- */
+.week { padding: 8px 20px 16px; }
+.week table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.week .item-col { width: 26%; }
+.week th, .week td { padding: 0; font-weight: 400; text-align: center; }
+.week tbody tr { border-top: 1px solid var(--border); }
+.week tbody th[scope="row"] { padding: 8px 12px 8px 0; text-align: left; overflow-wrap: anywhere; }
+.week .group th { padding: 18px 0 8px; text-align: left; font-weight: 650; }
+.week tbody tr.group { border-top: 0; }
+.week td label, .week .na { display: grid; place-items: center; min-height: 44px; cursor: pointer; }
+.week .na { color: var(--control); }
+.week .is-today { background: var(--accent-soft); }
+.day-head { display: block; width: 100%; padding: 12px 8px; border: 0; border-radius: 10px; background: none; text-align: center; transition: background-color .15s; }
+button.day-head:hover { background: var(--bg); }
+.day-head .dow { display: block; font-size: .8125rem; color: var(--muted); }
+.day-head .date { display: block; font-size: 1.0625rem; font-weight: 650; }
+.day-head .pct { display: block; margin: 2px 0 5px; font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.day-head.outside { opacity: .55; }
+
+/* ---------- Month view ---------- */
+.month { padding: 16px; }
+.month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.month-grid .dow { padding: 4px 0; text-align: center; font-size: .8125rem; color: var(--muted); }
+.cell {
+  display: flex; flex-direction: column; justify-content: space-between; min-height: 88px; padding: 10px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--card); text-align: left; transition: border-color .15s;
+}
+.cell:hover { border-color: var(--control); }
+.cell .top { display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
+.cell .top .icon { width: 16px; height: 16px; color: var(--done); stroke-width: 2.6; }
+.cell .pct { font-size: .8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cell .bar { margin-top: 4px; }
+.cell.complete { background: var(--done-soft); border-color: var(--done); }
+.cell.complete .pct { color: var(--done); font-weight: 600; }
+.cell.is-today .d { display: inline-grid; place-items: center; min-width: 26px; height: 26px; margin: -3px 0 -3px -3px; padding: 0 5px; border-radius: 8px; background: var(--primary); color: var(--on-primary); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 14px; font-size: .8125rem; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 7px; border-radius: 4px; vertical-align: -1px; background: var(--track); }
+.legend .l-done::before { background: var(--done); }
+.legend .l-part::before { background: var(--gold); }
+
+/* ---------- Manage and data views ---------- */
+.manage li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.manage li:last-child { border-bottom: 0; }
+.manage .info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.manage .info strong { font-weight: 600; }
+.manage li.off .info strong { color: var(--muted); }
+.manage .actions { display: flex; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.card > p + p { margin-top: 8px; }
+
+/* ---------- Dialogs and toast ---------- */
+dialog { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 24px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text); box-shadow: 0 20px 60px rgba(10, 20, 45, .3); }
+dialog::backdrop { background: rgba(10, 18, 38, .5); }
+dialog h2 { font-size: 1.25rem; margin-bottom: 14px; overflow-wrap: anywhere; }
+#history-dialog { width: min(640px, calc(100vw - 32px)); }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.form label { display: grid; gap: 6px; font-size: .875rem; font-weight: 600; }
+.form label .field { width: 100%; font-weight: 400; font-size: 1rem; }
+.form .wide { grid-column: 1 / -1; }
+.form-error { color: var(--danger); font-size: .875rem; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.heat { display: grid; gap: 4px; margin-top: 18px; }
+.heat-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) 26px; align-items: center; gap: 6px; font-size: .75rem; color: var(--muted); }
+.heat-days { display: grid; grid-template-columns: repeat(31, minmax(0, 1fr)); gap: 2px; }
+.heat-days i { aspect-ratio: 1; border-radius: 3px; background: var(--track); }
+.heat-days i.done { background: var(--done); }
+.heat-days i.na { background: none; box-shadow: inset 0 0 0 1px var(--border); }
+.heat-row .num { text-align: right; }
+.toast {
+  position: fixed; left: 50%; bottom: 28px; z-index: 40; max-width: min(520px, calc(100vw - 32px)); padding: 12px 18px;
+  border-radius: 10px; background: #10203f; color: #fff; box-shadow: 0 8px 30px rgba(10, 20, 45, .3);
+  opacity: 0; visibility: hidden; transform: translate(-50%, 8px); transition: opacity .2s, transform .2s, visibility .2s;
+}
+.toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1080px) {
+  main { padding: 24px 24px 48px; }
+  .topbar { padding: 12px 24px; }
+}
+@media (max-width: 900px) {
+  /* The sidebar becomes a bottom tab bar. */
+  .app { display: block; }
+  .sidebar {
+    position: fixed; inset: auto 0 0; z-index: 20; height: auto; overflow: visible;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  }
+  .brand, .backup-note, .nav hr { display: none; }
+  .nav { flex-direction: row; }
+  .nav button { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 3px; min-height: 52px; padding: 0 2px; font-size: .75rem; text-align: center; }
+  .nav .long { display: none; }
+  .nav .short { display: inline; }
+  main { padding-bottom: 110px; }
+  .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 720px) {
+  .two-col { grid-template-columns: minmax(0, 1fr); }
+  /* Week table: each item's name sits above its seven checkboxes. */
+  .week { padding: 0 12px 12px; }
+  .week table, .week tbody { display: block; }
+  .week thead { display: block; position: sticky; top: 0; z-index: 2; margin: 0 -12px; padding: 0 12px; border-bottom: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; background: var(--card); }
+  .week tr { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .week thead .item-col { display: none; }
+  .week tbody th { grid-column: 1 / -1; }
+  .week tbody th[scope="row"] { padding: 10px 4px 0; }
+  .day-head { padding: 10px 3px; }
+  .day-head .date { font-size: .9375rem; }
+  .day-head .pct { font-size: .75rem; }
+}
+@media (max-width: 560px) {
+  h1 { font-size: 1.4375rem; }
+  main { padding: 18px 14px 110px; gap: 14px; }
+  .topbar { padding: 10px 14px; }
+  .topbar .today { font-size: .8125rem; line-height: 1.35; }
+  .year-select > span { position: absolute; clip-path: inset(50%); }
+  .card { padding: 18px 16px; }
+  .controls { width: 100%; }
+  .controls input[type="date"] { flex: 1; }
+  .progress { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .month { padding: 10px; }
+  .month-grid { gap: 4px; }
+  .cell { min-height: 64px; padding: 6px 5px; }
+  .cell .top .icon { width: 13px; height: 13px; }
+  .cell .pct { font-size: .75rem; }
+  .manage li { flex-wrap: wrap; gap: 8px 12px; }
+  .manage .info { flex-basis: calc(100% - 60px); }
+  .manage .actions { margin-left: auto; }
+  .field { font-size: 16px; } /* stops iOS zooming in on focus */
+  .heat-days { gap: 1px; }
+}
+@media (max-width: 360px) {
+  .month { padding: 8px 6px; }
+  .month-grid { gap: 3px; }
+  .cell { padding: 6px 3px; }
+  .cell .top .icon { display: none; }
+  .cell .pct { font-size: .6875rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-day" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.2l2.8 2.8L16 9.5"/></symbol>
+  <symbol id="i-week" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.2 4.5v15M14.8 4.5v15"/></symbol>
+  <symbol id="i-month" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+  <symbol id="i-data" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M4 19.5h16"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16 4.5a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.5 19 4 20z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10.2 11v5M13.8 11v5"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#274b8c"/><path d="M9 16.5l5 5 9-10" fill="none" stroke="#e8bd6f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Planner 2027–2030
+    </div>
+    <nav class="nav" id="nav" aria-label="Main">
+      <button type="button" data-action="view" data-view="day"><svg class="icon" aria-hidden="true"><use href="#i-day"/></svg><span>Day<span class="long"> Planner</span></span></button>
+      <button type="button" data-action="view" data-view="week"><svg class="icon" aria-hidden="true"><use href="#i-week"/></svg><span>Week<span class="long"> Planner</span></span></button>
+      <button type="button" data-action="view" data-view="month"><svg class="icon" aria-hidden="true"><use href="#i-month"/></svg><span>Month<span class="long"> Planner</span></span></button>
+      <hr>
+      <button type="button" data-action="view" data-view="manage"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span><span class="long">Habits &amp; Goals</span><span class="short">Manage</span></span></button>
+      <button type="button" data-action="view" data-view="data"><svg class="icon" aria-hidden="true"><use href="#i-data"/></svg><span>Backup<span class="long"> &amp; Data</span></span></button>
+    </nav>
+    <p class="backup-note" id="backup-note"></p>
+  </aside>
+
+  <div class="page">
+    <header class="topbar">
+      <p class="today" id="today-indicator"></p>
+      <label class="year-select"><span>Year</span>
+        <select class="field" id="year-select"><option>2027</option><option>2028</option><option>2029</option><option>2030</option></select>
+      </label>
+      <button type="button" class="icon-btn boxed" id="theme-toggle" data-action="theme"><svg class="icon" aria-hidden="true"><use href="#i-theme"/></svg></button>
+    </header>
+    <main id="main" tabindex="-1"></main>
+  </div>
+</div>
+
+<dialog id="item-dialog" aria-labelledby="item-title">
+  <form id="item-form" novalidate>
+    <h2 id="item-title"></h2>
+    <div class="form">
+      <label class="wide">Name <input class="field" name="name" maxlength="80" autocomplete="off"></label>
+      <label class="wide">Category <input class="field" name="category" maxlength="40" list="categories" autocomplete="off" placeholder="General"></label>
+      <label>Start date <input class="field" type="date" name="startDate" min="2027-01-01" max="2030-12-31"></label>
+      <label><span id="end-label"></span> <input class="field" type="date" name="endDate" min="2027-01-01" max="2030-12-31"></label>
+      <p class="form-error wide" id="item-error" role="alert"></p>
+    </div>
+    <datalist id="categories"></datalist>
+    <div class="dialog-actions">
+      <button type="button" class="btn" data-action="close-dialog">Cancel</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+  <form method="dialog">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <div class="dialog-actions">
+      <button class="btn" value="cancel">Cancel</button>
+      <button class="btn danger-solid" id="confirm-ok" value="ok"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="history-dialog" aria-labelledby="history-title">
+  <div id="history-body"></div>
+  <div class="dialog-actions"><button type="button" class="btn primary" data-action="close-dialog">Close</button></div>
+</dialog>
+
+<input type="file" id="import-file" accept=".json,application/json" hidden>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+
+/* ==========================================================================
+   1. Constants
+   ========================================================================== */
+const FIRST_YEAR = 2027;
+const LAST_YEAR = 2030; // to extend: change this, the year options and the two date limits in the HTML
+const FIRST_DAY = `${FIRST_YEAR}-01-01`;
+const LAST_DAY = `${LAST_YEAR}-12-31`;
+const PERIOD = `${FIRST_YEAR}–${LAST_YEAR}`;
+const STORAGE_KEY = 'personal-planner-2027'; // unchanged since the first release, so saved data carries over
+const BACKUP_REMINDER_DAYS = 14;
+const KINDS = {
+  habits: { one: 'habit', title: 'My Habits', endLabel: 'End date (optional)' },
+  goals: { one: 'goal', title: 'My Goals', endLabel: 'Target date (optional)' }
+};
+const QUOTES = [
+  'Small steps, repeated, become distance.',
+  'Start before you feel ready.',
+  'Do the next right thing, then the one after it.',
+  'Consistency beats intensity.',
+  'What you do daily matters more than what you do once in a while.',
+  'A missed day is a pause, not an ending.',
+  'Make it easy to begin and hard to skip.',
+  'Progress is quieter than motivation, and lasts longer.',
+  'Protect the first hour and the day tends to follow.',
+  'Finish one thing before you polish another.',
+  'Plan lightly, follow through firmly.',
+  'You are allowed to begin again today.',
+  'Attention is the scarcest thing you own. Spend it well.',
+  'Done today is worth more than perfect someday.'
+];
+
+/* ==========================================================================
+   2. Dates
+   A day is always a local 'YYYY-MM-DD' key. Keys sort and compare as plain
+   strings, and toISOString() is never used for days, so UTC cannot shift them.
+   ========================================================================== */
+const pad = n => String(n).padStart(2, '0');
+const toKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromKey = key => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (key, n) => { const d = fromKey(key); return toKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)); };
+const daysBetween = (a, b) => Math.round((fromKey(b) - fromKey(a)) / 86400000);
+const todayKey = () => toKey(new Date());
+const inPlanner = key => key >= FIRST_DAY && key <= LAST_DAY;
+const clampToPlanner = key => (key < FIRST_DAY ? FIRST_DAY : key > LAST_DAY ? LAST_DAY : key);
+const isPlannerDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && inPlanner(v) && toKey(fromKey(v)) === v;
+const format = (key, options) => fromKey(key).toLocaleDateString('en-GB', options);
+const longDate = key => format(key, { day: 'numeric', month: 'long', year: 'numeric' });
+const shortDate = key => format(key, { day: 'numeric', month: 'short' });
+const range = (from, count) => Array.from({ length: count }, (_, i) => addDays(from, i));
+
+const weekKeys = key => range(addDays(key, -((fromKey(key).getDay() + 6) % 7)), 7); // Monday first
+const monthKeys = key => {
+  const d = fromKey(key);
+  return range(`${key.slice(0, 7)}-01`, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate());
+};
+const yearOf = key => Number(key.slice(0, 4));
+const yearKeys = year => range(`${year}-01-01`, daysBetween(`${year}-01-01`, `${year}-12-31`) + 1);
+const sameDayInYear = (key, year) => {
+  const day = `${year}${key.slice(4)}`;
+  return toKey(fromKey(day)) === day ? day : `${year}-02-28`; // 29 February outside a leap year
+};
+
+/* ==========================================================================
+   3. State and persistence
+   Only source records are stored. Every count and percentage is derived.
+
+   state = {
+     version, year (the first planner year),
+     habits / goals: [{ id, name, category, startDate, endDate, pauses, deletedFrom }],
+     records:  { 'YYYY-MM-DD': { [itemId]: true } },
+     settings: { theme, lastBackupAt }
+   }
+   For goals, endDate is the target date.
+   pauses = [{ from, to }]: 'from' inclusive, 'to' exclusive, null while disabled.
+   ========================================================================== */
+function newId() {
+  return `i${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function createItem(id, name, category, startDate = FIRST_DAY, endDate = null) {
+  return { id, name, category, startDate, endDate, pauses: [], deletedFrom: null };
+}
+
+function defaultState() {
+  return {
+    version: 1,
+    year: FIRST_YEAR,
+    habits: [
+      createItem('habit-exercise', 'Exercise', 'Health'),
+      createItem('habit-reading', 'Reading', 'Learning'),
+      createItem('habit-meditation', 'Meditation', 'Wellbeing'),
+      createItem('habit-learning', 'Learning', 'Learning'),
+      createItem('habit-water', 'Drinking Water', 'Health'),
+      createItem('habit-sleep', 'Sleep on Time', 'Health')
+    ],
+    goals: [
+      createItem('goal-learning', 'Complete daily learning', 'Learning'),
+      createItem('goal-projects', 'Work on personal projects', 'Projects'),
+      createItem('goal-skills', 'Improve technical skills', 'Career'),
+      createItem('goal-books', 'Read books', 'Learning'),
+      createItem('goal-career', 'Career development', 'Career')
+    ],
+    records: {},
+    settings: { theme: 'light', lastBackupAt: null }
+  };
+}
+
+/** Validates saved or imported data and returns a clean copy. Throws a readable error. */
+function parseState(json) {
+  let raw;
+  try { raw = JSON.parse(json); } catch { throw new Error('The file is not valid JSON.'); }
+  const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+  if (!isObject(raw) || !Array.isArray(raw.habits) || !Array.isArray(raw.goals) || !isObject(raw.records)) {
+    throw new Error('This is not a planner backup.');
+  }
+  if (raw.year !== FIRST_YEAR) throw new Error(`This backup is not for the ${PERIOD} planner.`);
+  if (raw.version !== 1) throw new Error('This backup was made by an unsupported planner version.');
+
+  const ids = new Set();
+  const cleanItem = item => {
+    const valid = isObject(item)
+      && typeof item.id === 'string' && /^[A-Za-z0-9][\w-]{0,63}$/.test(item.id) && !ids.has(item.id)
+      && typeof item.name === 'string' && item.name.trim()
+      && isPlannerDate(item.startDate)
+      && (item.endDate == null || (isPlannerDate(item.endDate) && item.endDate >= item.startDate))
+      && (item.deletedFrom == null || isPlannerDate(item.deletedFrom))
+      && (item.pauses == null || (Array.isArray(item.pauses)
+        && item.pauses.every(p => isObject(p) && isPlannerDate(p.from) && (p.to == null || isPlannerDate(p.to)))));
+    if (!valid) throw new Error('A habit or goal in this data is damaged.');
+    ids.add(item.id);
+    return {
+      id: item.id,
+      name: item.name.trim().slice(0, 80),
+      category: (typeof item.category === 'string' && item.category.trim().slice(0, 40)) || 'General',
+      startDate: item.startDate,
+      endDate: item.endDate ?? null,
+      pauses: (item.pauses ?? []).map(p => ({ from: p.from, to: p.to ?? null })),
+      deletedFrom: item.deletedFrom ?? null
+    };
+  };
+  const habits = raw.habits.map(cleanItem);
+  const goals = raw.goals.map(cleanItem);
+
+  const records = {};
+  for (const [key, day] of Object.entries(raw.records)) {
+    if (!isPlannerDate(key) || !isObject(day)) throw new Error('A completion record in this data is damaged.');
+    const done = Object.keys(day).filter(id => day[id] === true && ids.has(id));
+    if (done.length) records[key] = Object.fromEntries(done.map(id => [id, true]));
+  }
+
+  const settings = isObject(raw.settings) ? raw.settings : {};
+  const backupTime = typeof settings.lastBackupAt === 'string' && !Number.isNaN(Date.parse(settings.lastBackupAt));
+  return {
+    version: 1, year: FIRST_YEAR, habits, goals, records,
+    settings: { theme: settings.theme === 'dark' ? 'dark' : 'light', lastBackupAt: backupTime ? settings.lastBackupAt : null }
+  };
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    toast('Your browser blocked saving. Export a backup to keep this change.', 9000);
+    return false;
+  }
+}
+
+function loadState() {
+  let json = null;
+  try { json = localStorage.getItem(STORAGE_KEY); } catch { /* storage unavailable: run in memory */ }
+  if (json === null) return defaultState();
+  try {
+    return parseState(json);
+  } catch {
+    // Keep the unreadable data under another key instead of overwriting it.
+    try { localStorage.setItem(`${STORAGE_KEY}-damaged`, json); } catch { /* nothing more we can do */ }
+    setTimeout(() => toast('Saved data could not be read, so the planner started fresh. Import a backup to restore it.', 9000));
+    return defaultState();
+  }
+}
+
+/* ==========================================================================
+   4. Business rules and statistics
+   ========================================================================== */
+const allItems = () => [...state.habits, ...state.goals];
+const findItem = id => allItems().find(item => item.id === id);
+const kindOf = id => (state.habits.some(h => h.id === id) ? 'habits' : 'goals');
+const isEnabled = item => !item.pauses.some(p => p.to === null);
+
+/** Disabling, deleting and restoring take effect from today, so past days never change. */
+const effectiveDate = () => clampToPlanner(todayKey());
+
+/** The one rule that decides whether an item has a checkbox on a given day. */
+function isApplicable(item, key) {
+  return inPlanner(key)
+    && key >= item.startDate
+    && (item.endDate === null || key <= item.endDate)
+    && (item.deletedFrom === null || key < item.deletedFrom)
+    && !item.pauses.some(p => key >= p.from && (p.to === null || key < p.to));
+}
+
+const isDone = (id, key) => state.records[key]?.[id] === true;
+
+/** Counts checkboxes for any set of days. Day, week, month and year all use this. */
+function getStats(keys, items = allItems()) {
+  let total = 0, completed = 0;
+  for (const key of keys) {
+    for (const item of items) {
+      if (!isApplicable(item, key)) continue;
+      total++;
+      if (isDone(item.id, key)) completed++;
+    }
+  }
+  return { total, completed, pending: total - completed, percent: total ? (completed / total) * 100 : 0 };
+}
+
+/** Rounds for display without ever showing 0% or 100% unless it is exact. */
+function percentText({ percent }) {
+  if (percent > 0 && percent < 1) return '<1%';
+  if (percent < 100 && percent > 99) return '99%';
+  return `${Math.round(percent)}%`;
+}
+
+/** 'So far' figure for a period that is under way; empty otherwise. */
+function soFarText(keys) {
+  const today = todayKey();
+  const past = keys.filter(key => inPlanner(key) && key <= today);
+  if (!past.length || past.length === keys.filter(inPlanner).length) return '';
+  return `${percentText(getStats(past))} up to today`;
+}
+
+function bestDay(keys) {
+  let best = null;
+  for (const key of keys) {
+    const stats = getStats([key]);
+    if (!stats.completed) continue;
+    if (!best || stats.percent > best.stats.percent
+      || (stats.percent === best.stats.percent && stats.completed > best.stats.completed)) best = { key, stats };
+  }
+  return best;
+}
+
+function setDone(id, key, done) {
+  const item = findItem(id);
+  if (!item || !isApplicable(item, key)) return;
+  if (done) {
+    (state.records[key] ??= {})[id] = true;
+  } else if (state.records[key]) {
+    delete state.records[key][id];
+    if (!Object.keys(state.records[key]).length) delete state.records[key];
+  }
+}
+
+function addPause(item, from, to) {
+  if (to === null || from < to) item.pauses.push({ from, to });
+}
+
+function setEnabled(item, enabled) {
+  if (enabled === isEnabled(item)) return;
+  if (!enabled) return addPause(item, effectiveDate(), null);
+  const open = item.pauses.find(p => p.to === null);
+  item.pauses = item.pauses.filter(p => p !== open);
+  addPause(item, open.from, effectiveDate());
+}
+
+function restoreItem(item) {
+  addPause(item, item.deletedFrom, effectiveDate());
+  item.deletedFrom = null;
+}
+
+/** Returns an error message, or '' when the values are valid. */
+function validateItem(kind, values, id) {
+  if (!values.name) return `Enter a name for this ${KINDS[kind].one}.`;
+  if (!isPlannerDate(values.startDate)) return `Choose a start date in ${PERIOD}.`;
+  if (values.endDate !== null && !isPlannerDate(values.endDate)) return `Choose an end date in ${PERIOD}, or leave it empty.`;
+  if (values.endDate !== null && values.endDate < values.startDate) return 'The end date must be on or after the start date.';
+  const sameName = item => item.id !== id && item.deletedFrom === null && item.name.toLowerCase() === values.name.toLowerCase();
+  if (state[kind].some(sameName)) return `You already have a ${KINDS[kind].one} called “${values.name}”.`;
+  return '';
+}
+
+function backupStatus() {
+  const last = state.settings.lastBackupAt;
+  const days = last ? daysBetween(toKey(new Date(last)), todayKey()) : null;
+  const text = days === null ? 'Never' : days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : `${days} days ago`;
+  const recordedDays = Object.keys(state.records).length;
+  const due = recordedDays > 0 && (days === null ? recordedDays >= 7 : days >= BACKUP_REMINDER_DAYS);
+  return { text, due };
+}
+
+/* ==========================================================================
+   5. Views: each returns the HTML for <main>
+   ========================================================================== */
+const esc = text => String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+function bar(id, percent, label, className = '') {
+  return `<div class="bar ${className} ${percent === 100 ? 'complete' : ''}" role="progressbar" aria-label="${esc(label)}"
+    aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(percent)}"><span id="bar-${id}" style="width:${percent}%"></span></div>`;
+}
+
+function iconButton(action, id, iconName, label) {
+  return `<button type="button" class="icon-btn" id="${action}-${id}" data-action="${action}" data-id="${id}" aria-label="${esc(label)}" title="${esc(label)}">${icon(iconName)}</button>`;
+}
+
+function stepButtons(unit, canPrev, canNext) {
+  return `<button type="button" class="icon-btn boxed" id="prev" data-action="step" data-step="-1" aria-label="Previous ${unit}" ${canPrev ? '' : 'disabled'}>${icon('prev')}</button>
+    <button type="button" class="icon-btn boxed" id="next" data-action="step" data-step="1" aria-label="Next ${unit}" ${canNext ? '' : 'disabled'}>${icon('next')}</button>`;
+}
+
+function todayButton() {
+  const today = todayKey();
+  const label = inPlanner(today) ? 'Today' : `Go to ${format(clampToPlanner(today), { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  return `<button type="button" class="btn" id="go-today" data-action="today">${label}</button>`;
+}
+
+function stat(label, value, sub = '', extra = '') {
+  return `<div><dt>${label}</dt><dd>${value}</dd>${extra}${sub ? `<dd class="sub">${sub}</dd>` : ''}</div>`;
+}
+
+/* ----- Day ----- */
+function dayView() {
+  const key = ui.date;
+  const stats = getStats([key]);
+  const dayNumber = daysBetween(`${yearOf(key)}-01-01`, key) + 1;
+  const summary = stats.total ? `${stats.completed} of ${stats.total} completed` : 'Nothing scheduled for this day';
+  return `
+    ${backupStatus().due ? `<div class="notice"><span>Your progress lives only in this browser. Last backup: ${backupStatus().text.toLowerCase()}.</span>
+      <button type="button" class="btn" id="notice-export" data-action="export">Export Data</button></div>` : ''}
+    <div class="view-head">
+      <div><h1 tabindex="-1">${format(key, { weekday: 'long' })}, ${longDate(key)}</h1><p>Day ${dayNumber} of ${yearKeys(yearOf(key)).length}${key === todayKey() ? ', today' : ''}</p></div>
+      <div class="controls">
+        ${stepButtons('day', key > FIRST_DAY, key < LAST_DAY)}
+        <input type="date" class="field" id="date-picker" aria-label="Go to date" min="${FIRST_DAY}" max="${LAST_DAY}" value="${key}">
+        ${todayButton()}
+      </div>
+    </div>
+    <section class="card progress" aria-label="Daily progress">
+      <div class="big ${stats.percent === 100 ? 'complete' : ''}" id="day-percent">${percentText(stats)}</div>
+      <div>
+        <div class="counts">
+          <span class="c-done"><strong id="day-completed">${stats.completed}</strong> completed</span>
+          <span><strong id="day-pending">${stats.pending}</strong> pending</span>
+          <span><strong id="day-total">${stats.total}</strong> total</span>
+        </div>
+        ${bar('day', stats.percent, `Daily completion: ${summary}`)}
+      </div>
+    </section>
+    <p class="quote">${QUOTES[(dayNumber - 1) % QUOTES.length]}</p>
+    <div class="two-col">${dayList('habits', key)}${dayList('goals', key)}</div>
+    ${yearCard()}`;
+}
+
+function dayList(kind, key) {
+  const { one, title } = KINDS[kind];
+  const items = state[kind].filter(item => isApplicable(item, key));
+  const stats = getStats([key], items);
+  const rows = items.map(item => {
+    const deleted = item.deletedFrom !== null;
+    const meta = [item.category, item.endDate && `${kind === 'goals' ? 'Target' : 'Ends'} ${longDate(item.endDate)}`].filter(Boolean).join(', ');
+    return `<li class="${isDone(item.id, key) ? 'done' : ''}">
+      <label><input type="checkbox" class="check" id="check-${key}-${item.id}" data-check="${item.id}" data-date="${key}" ${isDone(item.id, key) ? 'checked' : ''}>
+        <span class="name"><span>${esc(item.name)}</span><span class="meta">${esc(meta)}</span></span></label>
+      ${deleted ? '<span class="tag">Deleted</span>' : iconButton('edit', item.id, 'edit', `Edit ${item.name}`) + iconButton('delete', item.id, 'trash', `Delete ${item.name}`)}
+    </li>`;
+  }).join('');
+  const hasAny = state[kind].some(item => item.deletedFrom === null);
+  return `<section class="card" aria-labelledby="title-${kind}">
+    <div class="card-head"><h2 id="title-${kind}">${title}</h2><span class="muted small num">${stats.completed} / ${stats.total}</span></div>
+    ${rows ? `<ul class="items">${rows}</ul>` : `<div class="empty"><strong>No ${kind} ${hasAny ? 'active on this day' : 'yet'}</strong>Add one below to start tracking it.</div>`}
+    <form class="quick-add" data-kind="${kind}">
+      <input class="field" id="quick-${kind}" data-keep maxlength="80" autocomplete="off" aria-label="New ${one} name" placeholder="Add a ${one}">
+      <button type="submit" class="btn" id="quick-${kind}-submit" aria-label="Add ${one}">Add</button>
+    </form>
+  </section>`;
+}
+
+function yearCard() {
+  const year = yearOf(ui.date);
+  const keys = yearKeys(year);
+  const elapsed = keys.filter(key => key <= todayKey()).length;
+  const elapsedPercent = (elapsed / keys.length) * 100;
+  const all = getStats(keys);
+  const habits = getStats(keys, state.habits);
+  const goals = getStats(keys, state.goals);
+  return `<section class="card" aria-labelledby="title-year">
+    <div class="card-head"><h2 id="title-year">${year} overview</h2></div>
+    <dl class="stats">
+      ${stat('Year elapsed', `${Math.floor(elapsedPercent)}%`, `Day ${elapsed} of ${keys.length}`, `<dd>${bar('elapsed', elapsedPercent, 'Year elapsed', 'thin')}</dd>`)}
+      ${stat('Yearly completion', percentText(all), soFarText(keys) || `${all.completed} of ${all.total}`, `<dd>${bar('year', all.percent, 'Yearly completion', 'thin')}</dd>`)}
+      ${stat('Total habits completed', habits.completed, `Habit checkboxes in ${year}`)}
+      ${stat('Total goals completed', goals.completed, `Goal checkboxes in ${year}`)}
+    </dl>
+  </section>`;
+}
+
+/* ----- Week ----- */
+function weekView() {
+  const keys = weekKeys(ui.date);
+  const stats = getStats(keys);
+  const today = todayKey();
+  const todayClass = key => (key === today ? 'is-today' : '');
+
+  const head = keys.map(key => {
+    const dow = format(key, { weekday: 'short' });
+    if (!inPlanner(key)) {
+      return `<th role="columnheader" scope="col" class="${todayClass(key)}"><div class="day-head outside"><span class="dow">${dow}</span><span class="date">${fromKey(key).getDate()}</span><span class="pct">${fromKey(key).getFullYear()}</span></div></th>`;
+    }
+    const day = getStats([key]);
+    return `<th role="columnheader" scope="col" class="${todayClass(key)}"><button type="button" class="day-head" id="open-${key}" data-action="open-day" data-date="${key}" ${key === today ? 'aria-current="date"' : ''}
+      aria-label="Open ${format(key, { weekday: 'long' })} ${longDate(key)}, ${day.completed} of ${day.total} completed">
+      <span class="dow">${dow}</span><span class="date">${shortDate(key)}</span><span class="pct">${day.total ? percentText(day) : 'No items'}</span>${bar(`w-${key}`, day.percent, 'Daily completion', 'thin')}</button></th>`;
+  }).join('');
+
+  const rows = Object.keys(KINDS).map(kind => {
+    const items = state[kind].filter(item => keys.some(key => isApplicable(item, key)));
+    const body = items.map(item => `<tr role="row"><th role="rowheader" scope="row">${esc(item.name)}</th>${keys.map(key => `<td role="cell" class="${todayClass(key)}">${
+      isApplicable(item, key)
+        ? `<label><input type="checkbox" class="check" id="check-${key}-${item.id}" data-check="${item.id}" data-date="${key}" ${isDone(item.id, key) ? 'checked' : ''} aria-label="${esc(item.name)}, ${format(key, { weekday: 'long', day: 'numeric', month: 'long' })}"></label>`
+        : '<span class="na"><span aria-hidden="true">&ndash;</span><span class="sr-only">Not scheduled</span></span>'}</td>`).join('')}</tr>`).join('');
+    return `<tr class="group" role="row"><th role="rowheader" colspan="8">${KINDS[kind].title}</th></tr>
+      ${body || `<tr role="row"><th role="rowheader" colspan="8" class="empty">No ${kind} active this week.</th></tr>`}`;
+  }).join('');
+
+  return `
+    <div class="view-head">
+      <div><h1 tabindex="-1">${shortDate(keys[0])}${yearOf(keys[0]) === yearOf(keys[6]) ? '' : ` ${yearOf(keys[0])}`} – ${shortDate(keys[6])} ${yearOf(keys[6])}</h1><p>Select a day to open its planner</p></div>
+      <div class="controls">${stepButtons('week', keys[0] > FIRST_DAY, keys[6] < LAST_DAY)}${todayButton()}</div>
+    </div>
+    <section class="card" aria-label="Weekly statistics"><dl class="stats">
+      ${stat('Weekly completion', `<span id="week-percent">${percentText(stats)}</span>`, soFarText(keys), `<dd>${bar('week', stats.percent, 'Weekly completion', 'thin')}</dd>`)}
+      ${stat('Completed', `<span id="week-completed">${stats.completed}</span>`)}
+      ${stat('Pending', `<span id="week-pending">${stats.pending}</span>`)}
+      ${stat('Total checkboxes', stats.total)}
+    </dl></section>
+    <section class="card week" aria-label="Weekly checklist">
+      <table role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col" class="item-col"><span class="sr-only">Item</span></th>${head}</tr></thead>
+      <tbody role="rowgroup">${rows}</tbody></table>
+    </section>`;
+}
+
+/* ----- Month ----- */
+function monthView() {
+  const keys = monthKeys(ui.date);
+  const stats = getStats(keys);
+  const best = bestDay(keys);
+  const active = kind => state[kind].filter(item => keys.some(key => isApplicable(item, key))).length;
+  const today = todayKey();
+  const offset = (fromKey(keys[0]).getDay() + 6) % 7;
+
+  const cells = keys.map((key, i) => {
+    const day = getStats([key]);
+    const complete = day.total > 0 && day.pending === 0;
+    return `<button type="button" id="open-${key}" class="cell ${complete ? 'complete' : ''} ${key === today ? 'is-today' : ''}" ${i === 0 ? `style="grid-column-start:${offset + 1}"` : ''}
+      data-action="open-day" data-date="${key}" ${key === today ? 'aria-current="date"' : ''} aria-label="${format(key, { weekday: 'long', day: 'numeric', month: 'long' })}, ${day.completed} of ${day.total} completed">
+      <span class="top"><span class="d num">${i + 1}</span>${complete ? icon('check') : ''}</span>
+      <span><span class="pct">${day.total ? percentText(day) : '–'}</span>${bar(`m-${key}`, day.percent, 'Daily completion', 'thin')}</span></button>`;
+  }).join('');
+
+  return `
+    <div class="view-head">
+      <div><h1 tabindex="-1">${format(ui.date, { month: 'long', year: 'numeric' })}</h1><p>Select a date to open its planner</p></div>
+      <div class="controls">${stepButtons('month', keys[0] > FIRST_DAY, keys[keys.length - 1] < LAST_DAY)}${todayButton()}</div>
+    </div>
+    <section class="card" aria-label="Monthly statistics"><dl class="stats">
+      ${stat('Overall completion', `<span id="month-percent">${percentText(stats)}</span>`, soFarText(keys), `<dd>${bar('month', stats.percent, 'Monthly completion', 'thin')}</dd>`)}
+      ${stat('Completed', `<span id="month-completed">${stats.completed}</span>`)}
+      ${stat('Pending', `<span id="month-pending">${stats.pending}</span>`)}
+      ${stat('Best day', `<span id="month-best">${best ? shortDate(best.key) : '–'}</span>`, best ? `${percentText(best.stats)}, ${best.stats.completed} completed` : 'No completions yet')}
+      ${stat('Active items', active('habits') + active('goals'), `${plural(active('habits'), 'habit')}, ${plural(active('goals'), 'goal')}`)}
+    </dl></section>
+    <section class="card month" aria-label="Calendar">
+      <div class="month-grid">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div class="dow">${d}</div>`).join('')}${cells}</div>
+      <div class="legend"><span class="l-done">Completed</span><span class="l-part">In progress</span><span>Not started</span></div>
+    </section>`;
+}
+
+/* ----- Habits & Goals ----- */
+function manageView() {
+  const deleted = allItems().filter(item => item.deletedFrom !== null);
+  return `
+    <div class="view-head"><div><h1 tabindex="-1">Habits &amp; Goals</h1><p>Changes here never erase completion history</p></div></div>
+    ${Object.keys(KINDS).map(manageCard).join('')}
+    ${deleted.length ? `<section class="card" aria-labelledby="title-deleted">
+      <div class="card-head"><h2 id="title-deleted">Deleted</h2></div>
+      <ul class="manage">${deleted.map(item => `<li class="off">
+        <div class="info"><strong>${esc(item.name)}</strong><div class="muted small">${kindOf(item.id) === 'habits' ? 'Habit' : 'Goal'}, removed from ${longDate(item.deletedFrom)} onward</div></div>
+        <div class="actions">${iconButton('history', item.id, 'history', `View history of ${item.name}`)}
+        <button type="button" class="btn" id="restore-${item.id}" data-action="restore" data-id="${item.id}" aria-label="Restore ${esc(item.name)}">Restore</button></div></li>`).join('')}</ul>
+    </section>` : ''}`;
+}
+
+function manageCard(kind) {
+  const { one, title } = KINDS[kind];
+  const items = state[kind].filter(item => item.deletedFrom === null);
+  const rows = items.map(item => {
+    const enabled = isEnabled(item);
+    const until = item.endDate ? `${kind === 'goals' ? 'target' : 'until'} ${longDate(item.endDate)}` : kind === 'goals' ? 'no target date' : 'no end date';
+    return `<li class="${enabled ? '' : 'off'}">
+      <input type="checkbox" role="switch" class="switch" id="toggle-${item.id}" data-toggle="${item.id}" ${enabled ? 'checked' : ''} aria-label="${esc(item.name)} enabled">
+      <div class="info"><strong>${esc(item.name)}</strong> ${enabled ? '' : '<span class="tag">Disabled</span>'}
+        <div class="muted small">${esc(item.category)}, from ${longDate(item.startDate)}, ${until}</div></div>
+      <div class="actions">${iconButton('history', item.id, 'history', `View history of ${item.name}`)}${iconButton('edit', item.id, 'edit', `Edit ${item.name}`)}${iconButton('delete', item.id, 'trash', `Delete ${item.name}`)}</div>
+    </li>`;
+  }).join('');
+  return `<section class="card" aria-labelledby="title-${kind}">
+    <div class="card-head"><h2 id="title-${kind}">${title}</h2><button type="button" class="btn primary" id="add-${kind}" data-action="add" data-kind="${kind}">Add ${one}</button></div>
+    ${rows ? `<ul class="manage">${rows}</ul>` : `<div class="empty"><strong>No ${kind} yet</strong>Use “Add ${one}” to create your first one.</div>`}
+  </section>`;
+}
+
+/* ----- Backup & Data ----- */
+function dataView() {
+  const last = state.settings.lastBackupAt;
+  const { text, due } = backupStatus();
+  return `
+    <div class="view-head"><div><h1 tabindex="-1">Backup &amp; Data</h1><p>Everything is stored in this browser only</p></div></div>
+    <section class="card" aria-labelledby="title-backup">
+      <div class="card-head"><h2 id="title-backup">Backup</h2>${due ? '<span class="tag">Backup due</span>' : ''}</div>
+      <p>Last backup: <strong id="last-backup">${text}</strong>${last ? ` <span class="muted">(${new Date(last).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })})</span>` : ''}</p>
+      <p class="muted">Clearing your browser data also clears the planner, so export a backup every couple of weeks. To move to another device, export here and import there.</p>
+      <div class="row-actions">
+        <button type="button" class="btn primary" id="export" data-action="export">Export Data</button>
+        <button type="button" class="btn" id="import" data-action="import">Import Data</button>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="title-reset">
+      <div class="card-head"><h2 id="title-reset">Reset Planner</h2></div>
+      <p class="muted">Erases all habits, goals and completion records, then restores the example items.</p>
+      <div class="row-actions"><button type="button" class="btn danger" id="reset" data-action="reset">Reset Planner</button></div>
+    </section>`;
+}
+
+const VIEWS = { day: dayView, week: weekView, month: monthView, manage: manageView, data: dataView };
+
+/* ==========================================================================
+   6. Rendering
+   ========================================================================== */
+const $ = id => document.getElementById(id);
+const main = $('main');
+
+/** Rebuilds the current view, keeping focus, half-typed text and bar animation. */
+function render() {
+  const focusedId = main.contains(document.activeElement) ? document.activeElement.id : '';
+  const drafts = [...main.querySelectorAll('[data-keep]')].map(el => [el.id, el.value]);
+  const widths = new Map([...main.querySelectorAll('.bar span')].map(el => [el.id, el.style.width]));
+
+  main.innerHTML = VIEWS[ui.view]();
+
+  for (const [id, value] of drafts) if ($(id)) $(id).value = value;
+  for (const el of main.querySelectorAll('.bar span')) {
+    const target = el.style.width;
+    if (!widths.has(el.id) || widths.get(el.id) === target) continue;
+    el.style.width = widths.get(el.id);
+    el.getBoundingClientRect(); // commit the old width so the change animates
+    el.style.width = target;
+  }
+  if (focusedId && focusedId !== 'main') {
+    const target = $(focusedId);
+    (target && !target.disabled ? target : main.querySelector('h1')).focus({ preventScroll: true });
+  }
+  renderShell();
+}
+
+function renderShell() {
+  const today = todayKey();
+  const label = format(today, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const wait = daysBetween(today, FIRST_DAY);
+  const note = today < FIRST_DAY ? `. The planner starts in ${plural(wait, 'day')}.` : today > LAST_DAY ? `. ${PERIOD} is complete.` : '';
+  $('today-indicator').innerHTML = `Today is <strong>${label}</strong>${note}`;
+  $('backup-note').innerHTML = `Last backup <strong>${backupStatus().text}</strong>`;
+
+  const dark = state.settings.theme === 'dark';
+  document.documentElement.dataset.theme = state.settings.theme;
+  $('theme-toggle').setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} mode`);
+  $('theme-toggle').title = `Switch to ${dark ? 'light' : 'dark'} mode`;
+  for (const button of $('nav').querySelectorAll('button')) {
+    if (button.dataset.view === ui.view) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+  document.title = `${main.querySelector('h1').textContent} | Planner ${PERIOD}`;
+  $('year-select').value = yearOf(ui.date);
+}
+
+function update() { save(); render(); }
+
+function show(view, date = ui.date) {
+  ui.view = view;
+  ui.date = clampToPlanner(date);
+  render();
+  window.scrollTo(0, 0);
+  main.querySelector('h1').focus({ preventScroll: true });
+}
+
+function toast(message, duration = 4000) {
+  $('toast').textContent = message;
+  $('toast').classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => $('toast').classList.remove('show'), duration);
+}
+
+/* ==========================================================================
+   7. Dialogs
+   ========================================================================== */
+function confirmAction(title, text, okLabel) {
+  const dialog = $('confirm-dialog');
+  $('confirm-title').textContent = title;
+  $('confirm-text').textContent = text;
+  $('confirm-ok').textContent = okLabel;
+  dialog.returnValue = 'cancel';
+  dialog.showModal();
+  return new Promise(resolve => dialog.addEventListener('close', () => resolve(dialog.returnValue === 'ok'), { once: true }));
+}
+
+function openItemDialog(kind, item = null) {
+  const form = $('item-form');
+  form.dataset.kind = kind;
+  form.dataset.id = item?.id ?? '';
+  $('item-title').textContent = `${item ? 'Edit' : 'Add'} ${KINDS[kind].one}`;
+  $('end-label').textContent = KINDS[kind].endLabel;
+  $('item-error').textContent = '';
+  $('categories').innerHTML = [...new Set(allItems().map(i => i.category))].sort().map(c => `<option value="${esc(c)}">`).join('');
+  form.elements.name.value = item?.name ?? '';
+  form.elements.category.value = item?.category ?? '';
+  form.elements.startDate.value = item?.startDate ?? effectiveDate();
+  form.elements.endDate.value = item?.endDate ?? '';
+  $('item-dialog').showModal();
+}
+
+function openHistory(item) {
+  const year = yearOf(ui.date);
+  const keys = yearKeys(year);
+  const stats = getStats(keys, [item]);
+  const past = keys.filter(key => key <= todayKey());
+  const recorded = keys.filter(key => isDone(item.id, key));
+  const uncounted = recorded.length - stats.completed;
+  const months = Array.from({ length: 12 }, (_, m) => {
+    const days = monthKeys(`${year}-${pad(m + 1)}-01`);
+    const done = days.filter(key => isDone(item.id, key)).length;
+    const cells = days.map(key => `<i class="${isDone(item.id, key) ? 'done' : isApplicable(item, key) ? '' : 'na'}" title="${shortDate(key)}"></i>`).join('');
+    return `<div class="heat-row" role="img" aria-label="${format(days[0], { month: 'long' })}: ${plural(done, 'day')} completed">
+      <span>${format(days[0], { month: 'short' })}</span><span class="heat-days">${cells}</span><span class="num">${done}</span></div>`;
+  }).join('');
+  $('history-body').innerHTML = `<h2 id="history-title">${esc(item.name)}, ${year}</h2>
+    <p class="muted small" style="margin:-8px 0 16px">To see another year, close this and change the year at the top of the page.</p>
+    <dl class="stats">
+      ${stat('Days completed', recorded.length)}
+      ${stat('Completion', percentText(stats), past.length && past.length < keys.length ? `${percentText(getStats(past, [item]))} up to today` : '')}
+      ${stat('Last completed', recorded.length ? shortDate(recorded[recorded.length - 1]) : '–')}
+    </dl>
+    <div class="heat">${months}</div>
+    <div class="legend"><span class="l-done">Completed</span><span>Not completed</span></div>
+    ${uncounted ? `<p class="muted small" style="margin-top:12px">${plural(uncounted, 'completion')} outside the active dates: kept here, but not counted in statistics.</p>` : ''}`;
+  $('history-dialog').showModal();
+}
+
+/* ==========================================================================
+   8. Actions
+   ========================================================================== */
+const actions = {
+  view: el => show(el.dataset.view),
+  'open-day': el => show('day', el.dataset.date),
+  today: () => { ui.date = effectiveDate(); render(); },
+  step: el => {
+    const n = Number(el.dataset.step);
+    if (ui.view === 'day') ui.date = addDays(ui.date, n);
+    if (ui.view === 'week') ui.date = addDays(ui.date, n * 7);
+    if (ui.view === 'month') { const d = fromKey(ui.date); ui.date = toKey(new Date(d.getFullYear(), d.getMonth() + n, 1)); }
+    ui.date = clampToPlanner(ui.date);
+    render();
+  },
+  theme: () => { state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark'; update(); },
+  add: el => openItemDialog(el.dataset.kind),
+  edit: el => openItemDialog(kindOf(el.dataset.id), findItem(el.dataset.id)),
+  history: el => openHistory(findItem(el.dataset.id)),
+  'close-dialog': el => el.closest('dialog').close(),
+  delete: async el => {
+    const { id } = el.dataset;
+    const from = effectiveDate();
+    const scope = from === FIRST_DAY ? 'It will be removed from every day of the planner.'
+      : `It will be removed from ${longDate(from)} onward. Earlier days keep it and their percentages stay the same.`;
+    const ok = await confirmAction(`Delete “${findItem(id).name}”?`, `${scope} Its completion history is kept, and you can restore it from Habits & Goals.`, 'Delete');
+    const item = findItem(id); // look up again: another tab may have changed the data
+    if (!ok || !item) return;
+    item.deletedFrom = from;
+    update();
+    toast(`Deleted “${item.name}”.`);
+  },
+  restore: el => {
+    const item = findItem(el.dataset.id);
+    restoreItem(item);
+    update();
+    toast(`Restored “${item.name}”.`);
+  },
+  export: () => {
+    state.settings.lastBackupAt = new Date().toISOString(); // a moment in time, not a planner day
+    const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+    const link = Object.assign(document.createElement('a'), { href: url, download: `planner-backup-${todayKey()}.json` });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    if (save()) toast('Backup exported.');
+    render();
+  },
+  import: () => $('import-file').click(),
+  reset: async () => {
+    if (!await confirmAction('Reset the planner?', 'This permanently erases all your habits, goals and completion records in this browser. Export a backup first if you may want them back.', 'Reset Planner')) return;
+    const { theme } = state.settings;
+    state = defaultState();
+    state.settings.theme = theme;
+    update();
+    toast('Planner reset.');
+  }
+};
+
+async function importFile(file) {
+  let incoming;
+  try {
+    incoming = parseState(await file.text());
+  } catch (error) {
+    toast(`Import failed. ${error.message} Your current data is unchanged.`, 8000);
+    return;
+  }
+  const summary = `${plural(incoming.habits.length, 'habit')}, ${plural(incoming.goals.length, 'goal')} and ${plural(Object.keys(incoming.records).length, 'day')} of records`;
+  if (!await confirmAction('Replace current data?', `The backup contains ${summary}. It will replace everything in this planner.`, 'Import')) return;
+  state = incoming;
+  if (save()) toast('Backup imported.');
+  render();
+}
+
+function submitQuickAdd(form) {
+  const { kind } = form.dataset;
+  const input = form.querySelector('input');
+  const values = { name: input.value.trim(), startDate: ui.date, endDate: null };
+  const error = validateItem(kind, values);
+  if (error) { toast(error); input.focus(); return; }
+  state[kind].push(createItem(newId(), values.name, 'General', values.startDate));
+  input.value = '';
+  input.focus();
+  update();
+}
+
+function submitItemForm(form) {
+  const { kind, id } = form.dataset;
+  const { name, category, startDate, endDate } = form.elements;
+  // A half-typed date reads as '', so check validity to avoid silently dropping it.
+  if (endDate.validity.badInput) { $('item-error').textContent = 'The end date is incomplete.'; return; }
+  const values = { name: name.value.trim(), category: category.value.trim() || 'General', startDate: startDate.value, endDate: endDate.value || null };
+  const error = validateItem(kind, values, id);
+  if (error) { $('item-error').textContent = error; return; }
+  const item = id ? findItem(id) : null;
+  if (item) Object.assign(item, values); // same id, so history stays attached
+  else state[kind].push(createItem(newId(), values.name, values.category, values.startDate, values.endDate));
+  $('item-dialog').close();
+  update();
+}
+
+function commitDatePicker() {
+  const picker = $('date-picker');
+  if (!picker || picker.value === ui.date) return;
+  if (isPlannerDate(picker.value)) ui.date = picker.value;
+  else toast(`Choose a date in ${PERIOD}.`);
+  render();
+}
+
+/* ==========================================================================
+   9. Events: registered once on the document, so re-rendering never adds more
+   ========================================================================== */
+document.addEventListener('click', event => {
+  const el = event.target.closest('[data-action]');
+  if (el) actions[el.dataset.action](el);
+});
+
+document.addEventListener('change', event => {
+  const el = event.target;
+  if (el.dataset.check) {
+    setDone(el.dataset.check, el.dataset.date, el.checked);
+    update();
+  } else if (el.dataset.toggle) {
+    setEnabled(findItem(el.dataset.toggle), el.checked);
+    update();
+  } else if (el.id === 'year-select') {
+    ui.date = sameDayInYear(ui.date, Number(el.value));
+    render();
+  } else if (el.id === 'date-picker' && !ui.typingDate) {
+    commitDatePicker();
+  } else if (el.id === 'import-file' && el.files[0]) {
+    importFile(el.files[0]);
+    el.value = ''; // lets the same file be chosen again
+  }
+});
+
+document.addEventListener('submit', event => {
+  if (event.target.matches('.quick-add')) { event.preventDefault(); submitQuickAdd(event.target); }
+  if (event.target.id === 'item-form') { event.preventDefault(); submitItemForm(event.target); }
+});
+
+// Browsers report a change after each typed date part, so typed dates wait for Enter or leaving the field.
+document.addEventListener('keydown', event => {
+  if (event.target.id !== 'date-picker') return;
+  ui.typingDate = event.key !== 'Enter' && event.key !== 'Tab';
+  if (event.key === 'Enter') commitDatePicker();
+});
+document.addEventListener('pointerdown', () => { ui.typingDate = false; });
+document.addEventListener('focusout', event => {
+  if (event.target.id === 'date-picker') setTimeout(() => { ui.typingDate = false; commitDatePicker(); });
+});
+
+// Keep several open tabs in step, so one cannot overwrite another with old data.
+window.addEventListener('storage', event => {
+  if (event.key !== STORAGE_KEY && event.key !== null) return;
+  state = loadState();
+  render();
+});
+
+// Refresh the "today" markers when the date changes while the page is open.
+let renderedDay = todayKey();
+function refreshOnNewDay() {
+  if (renderedDay === todayKey()) return;
+  renderedDay = todayKey();
+  render();
+}
+setInterval(refreshOnNewDay, 60000);
+document.addEventListener('visibilitychange', refreshOnNewDay);
+
+/* ==========================================================================
+   10. Start
+   ========================================================================== */
+let state = loadState();
+const ui = { view: 'day', date: effectiveDate(), typingDate: false };
+render();
+</script>
+</body>
+</html>
